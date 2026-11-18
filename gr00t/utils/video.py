@@ -133,6 +133,9 @@ def get_frames_by_timestamps(
         torchvision.set_video_backend("pyav")
         # set a video stream reader
         reader = torchvision.io.VideoReader(video_path, "video")
+        # VideoReader's num_threads argument is ignored by its PyAV backend.
+        # Bound the actual decoder: DataLoader workers already provide parallelism.
+        reader.container.streams.video[0].codec_context.thread_count = 1
         # set the first and last requested timestamps
         # Note: previous timestamps are usually loaded, since we need to access the previous key frame
         first_ts = timestamps[0]
